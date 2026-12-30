@@ -1,5 +1,8 @@
-
 name: Build Swim Smart Android APK
+
+on:
+  workflow_dispatch:
+  push:name: Build Swim Smart Android APK
 
 on:
   workflow_dispatch:
@@ -12,44 +15,81 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      - name: Set up Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
-
-      - name: Install unzip
-        run: sudo apt-get update && sudo apt-get install -y unzip
 
       - name: Extract project
         run: unzip -q swim-smart-android-project.zip -d project
 
       - name: Install dependencies
-        working-directory: project
-        run: npm install
+        working-directory: project/swim-smart-android
+        run: |
+          npm install
+          npm install @capacitor/android@^7
 
       - name: Create Android project
-        working-directory: project
-        run: npx cap add android
-
-      - name: Sync Capacitor
-        working-directory: project
-        run: npx cap sync android
+        working-directory: project/swim-smart-android
+        run: |
+          npx cap add android
+          npx cap sync android
 
       - name: Build APK
-        working-directory: project/android
+        working-directory: project/swim-smart-android/android
         run: chmod +x gradlew && ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Swim-Smart-Android-APK
-          path: project/android/app/build/outputs/apk/debug/app-debug.apk
+          path: project/swim-smart-android/android/app/build/outputs/apk/debug/app-debug.apk
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Extract project
+        run: unzip -q swim-smart-android-project.zip -d project
+
+      - name: Install dependencies
+        working-directory: project/swim-smart-android
+        run: |
+          npm install
+          npm install @capacitor/android@^7
+
+      - name: Create Android project
+        working-directory: project/swim-smart-android
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Build APK
+        working-directory: project/swim-smart-android/android
+        run: chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Swim-Smart-Android-APK
+          path: project/swim-smart-android/android/app/build/outputs/apk/debug/app-debug.apk
